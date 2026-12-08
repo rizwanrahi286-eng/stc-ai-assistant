@@ -338,6 +338,67 @@
         border-radius: 8px; padding: 6px 8px; font-size: .86rem; font-weight: 600; outline: none;
       }
 
+
+      /* ================= V13 — ChatGPT-style sidebar + Weblitex marketing ================= */
+      .sidebar, .side-head { transition: width .25s ease, flex-basis .25s ease, transform .25s ease, opacity .25s ease; }
+      .sidebar { overflow: hidden; }
+      .rail-controls { display: none; }
+      .rail-btn {
+        width: 42px; height: 42px; min-height: 42px; padding: 0; border-radius: 11px;
+        border: 1px solid var(--side-line); background: rgba(255,255,255,.045); color: var(--side-ink);
+        display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        text-decoration: none; font-weight: 900; font-size: .82rem; flex: 0 0 auto;
+      }
+      .rail-btn:hover, .rail-btn:focus-visible { background: var(--side-hover); border-color: rgba(37,188,230,.65); color: #fff; }
+      .rail-spacer { flex: 1 1 auto; }
+      .side-foot { padding: 14px 14px 12px; text-align: center; }
+      .visit-agency {
+        display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%;
+        padding: 12px 14px; border-radius: 13px; text-decoration: none;
+        background: linear-gradient(135deg, #25bce6 0%, #0d9ecf 55%, #087ca8 100%);
+        color: #fff; font-weight: 900; font-size: .95rem; letter-spacing: .01em;
+        box-shadow: 0 8px 22px rgba(37,188,230,.28), inset 0 1px 0 rgba(255,255,255,.35);
+        transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+      }
+      .visit-agency:hover, .visit-agency:focus-visible { transform: translateY(-1px); filter: brightness(1.07); box-shadow: 0 11px 26px rgba(37,188,230,.38), inset 0 1px 0 rgba(255,255,255,.35); }
+      .visit-agency .va-arrow { font-size: 1.05rem; line-height: 1; }
+      .developed-by { margin: 9px 0 1px !important; font-size: .76rem; font-weight: 800; color: #b8cbd6; }
+      .side-foot-sub { margin: 1px 0 0 !important; font-size: .7rem; font-weight: 600; color: var(--side-soft); }
+      .developed-line { margin: 12px auto 0; text-align: center; color: var(--ink-soft); font-size: .82rem; font-weight: 700; }
+      .developed-line a { color: var(--sky-deep); font-weight: 900; text-decoration: none; }
+      .developed-line a:hover { text-decoration: underline; }
+      .powered-chip {
+        display: inline-flex; align-items: center; gap: 5px; margin-top: 11px;
+        padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(37,188,230,.38);
+        background: rgba(37,188,230,.09); color: var(--sky-deep);
+        font-size: .72rem; font-weight: 800; line-height: 1.25; text-decoration: none;
+        direction: ltr; unicode-bidi: isolate;
+      }
+      .powered-chip:hover, .powered-chip:focus-visible { background: rgba(37,188,230,.18); border-color: rgba(37,188,230,.7); color: #fff; }
+      @media (min-width: 861px) {
+        .side-collapsed .sidebar { display: flex; width: 64px; flex-basis: 64px; }
+        .side-collapsed .side-head { display: flex; width: 64px; flex-basis: 64px; padding: 8px 10px; justify-content: center; }
+        .side-collapsed .side-head > div { display: none; }
+        .side-collapsed .side-scroll, .side-collapsed .side-foot { display: none; }
+        .side-collapsed .rail-controls {
+          display: flex; flex: 1 1 auto; flex-direction: column; align-items: center;
+          gap: 10px; padding: 14px 0 12px; min-height: 0;
+        }
+      }
+      @media (max-width: 860px) {
+        .sidebar {
+          display: flex; transform: translateX(-105%); opacity: 0; visibility: hidden;
+          transition: transform .25s ease, opacity .25s ease;
+        }
+        .sidebar.open { transform: translateX(0); opacity: 1; visibility: visible; animation: none; }
+        .side-collapsed .sidebar { width: min(300px, 86vw); flex-basis: auto; }
+        .side-collapsed .side-scroll, .side-collapsed .side-foot { display: block; }
+        .side-collapsed .side-foot { display: block; }
+        .rail-controls { display: none !important; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sidebar, .side-head, .visit-agency { transition: none; }
+      }
     </style>
   </head>
 
@@ -350,8 +411,8 @@
           <div><strong>STC AI Assistant</strong><span>STC Umerkot</span></div>
         </div>
         <div class="topbar main-head">
-          <button type="button" class="burger" id="burger" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5h15M2.5 10h15M2.5 15h15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <button type="button" class="burger" id="burger" aria-label="Close sidebar" title="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/><path d="M9.5 4v16" stroke="currentColor" stroke-width="2"/></svg>
           </button>
           <div class="who">
             <strong>STC AI Assistant</strong>
@@ -371,13 +432,24 @@
       </header>
       <div class="body">
       <aside class="sidebar" id="sidebar" aria-label="STC Assistant menu">
+        <div class="rail-controls" aria-label="Collapsed sidebar">
+          <button type="button" class="rail-btn" id="railOpenBtn" aria-label="Open sidebar" title="Open sidebar">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/><path d="M9.5 4v16" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button type="button" class="rail-btn" id="railNewChatBtn" aria-label="New chat" title="New chat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="rail-spacer"></div>
+          <a class="rail-btn" id="railAgencyBtn" href="https://weblitex.com" target="_blank" rel="noopener" aria-label="Visit Agency" title="Visit Agency">W↗</a>
+        </div>
         <div class="side-scroll">
           <button type="button" class="new-chat" id="newChatBtn">+ New Chat</button>
           <div class="history-list" id="historyList"></div>
         </div>
         <div class="side-foot">
-          <p>24/7 AI Assistant</p>
-          <p>Super Sys-Tech Computers, Umerkot</p>
+          <a class="visit-agency" id="visitAgencyBtn" href="https://weblitex.com" target="_blank" rel="noopener"><span>Visit Agency</span><span class="va-arrow" aria-hidden="true">→</span></a>
+          <p class="developed-by">Developed by Weblitex</p>
+          <p class="side-foot-sub">24/7 AI Assistant • Super Sys-Tech Computers, Umerkot</p>
         </div>
       </aside>
 
@@ -403,6 +475,7 @@
                 <button type="button" class="chip" data-q="I have more doubts, what next?">I have more doubts, what next?</button>
               </div>
               <p class="avail-line"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="availLine">Available 24 hours • Trained on STC official material</span></p>
+              <p class="developed-line">Developed by <a href="https://weblitex.com" target="_blank" rel="noopener">Weblitex</a></p>
             </section>
             <div class="messages" id="messages" aria-live="polite"></div>
           </div>
@@ -680,6 +753,7 @@
         var html = esc(s);
         html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        html = html.replace(/(https:\/\/[A-Za-z0-9.-]+(?:\.[A-Za-z]{2,})(?:\/[^\s<]*)?)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
         var lines = html.split("\n"), out = "", inList = false;
         lines.forEach(function (ln) {
           if (/^•\s/.test(ln)) { if (!inList) { out += "<ul>"; inList = true; } out += "<li>" + ln.replace(/^•\s/, "") + "</li>"; }
@@ -707,7 +781,7 @@
         else { av.textContent = "YOU"; }
         var d = document.createElement("div");
         d.className = "msg " + who;
-        if (who === "bot") { d.innerHTML = renderMd(text); if (lk === "sd" || lk === "ur") { d.setAttribute("lang", lk); d.setAttribute("dir", "rtl"); if (lk === "ur") d.classList.add("urdu"); } else if (lk === "hi") { d.setAttribute("lang", "hi"); } if (extraHtml) { d.classList.add("has-map"); var mx = document.createElement("div"); mx.innerHTML = extraHtml; d.appendChild(mx); } }
+        if (who === "bot") { d.innerHTML = renderMd(text); if (lk === "sd" || lk === "ur") { d.setAttribute("lang", lk); d.setAttribute("dir", "rtl"); if (lk === "ur") d.classList.add("urdu"); } else if (lk === "hi") { d.setAttribute("lang", "hi"); } if (extraHtml) { d.classList.add("has-map"); var mx = document.createElement("div"); mx.innerHTML = extraHtml; d.appendChild(mx); } var pc = document.createElement("a"); pc.className = "powered-chip"; pc.href = "https://weblitex.com"; pc.target = "_blank"; pc.rel = "noopener"; pc.textContent = "⚡ Powered by Weblitex"; var pcWrap = document.createElement("div"); pcWrap.appendChild(pc); d.appendChild(pcWrap); }
         else { d.textContent = text; if (/[؀-ۿ]/.test(text)) d.setAttribute("dir", "rtl"); }
         row.appendChild(av); row.appendChild(d);
         messagesEl.appendChild(row);
@@ -784,18 +858,45 @@
           return "ur";
         }
         var t = " " + text.toLowerCase().replace(/\s+/g, " ") + " ";
-        var strong = ["kya","kia","hai","hain","mujhe","mujhy","batao","batayein","bataye","chahiye","kaise","kahan","kab","kyun","kyon","shukriya","assalam","salaam","kitna","kitne","kitni","konsa","kaun sa","rabta","maloomat","seekhna","karna hai","hota hai","jata hai","detay","lete","lein","bataein","samjhao","wala course","courses batao","timing kya","fees kitni"];
+        var strong = ["kya","kia","hai","hain","mujhe","mujhy","batao","batayein","bataye","chahiye","kaise","kahan","kab","kyun","kyon","shukriya","assalam","salaam","kitna","kitne","kitni","konsa","kaun sa","kaun hai","kis ne","banaya","banwani","banwana","weblitex","agency ke baare","rabta","maloomat","seekhna","karna hai","hota hai","jata hai","detay","lete","lein","bataein","samjhao","wala course","courses batao","timing kya","fees kitni"];
         for (var i = 0; i < strong.length; i++) { if (t.indexOf(strong[i]) !== -1) return "ru"; }
+        var english = ["who made","who created","who developed","who built","who are you","what courses","how do i","where is","where are","tell me about","what are the","why choose","how are you","what is the","do you offer","i have more doubts"];
+        for (var j = 0; j < english.length; j++) { if (t.indexOf(english[j]) !== -1) return "en"; }
         var weak = [" aap "," ap "," ka "," ki "," ke "," mein "," main "," mera "," meri "," mere "," tum "," hum "," nahi "," bhi "," aur "," lekin "," wala "," wali "," kar "," raha "," rahi "," hoga "," chahte "];
         var score = 0;
         weak.forEach(function (w) { if (t.indexOf(w) !== -1) score++; });
         return score >= 2 ? "ru" : lang; /* neutral input (e.g. "DIT") keeps the current language */
       }
 
+
+      /* ================= WEBLITEX AGENCY KNOWLEDGE ================= */
+      var WEBLITEX_CREATOR = {
+        en: "I was created by **Weblitex Agency** — a web development and AI services agency based in Umerkot, Sindh. Weblitex builds business websites, online stores and AI chatbots like me for institutes and businesses.\n\nVisit the agency: https://weblitex.com",
+        ru: "Mujhe **Weblitex Agency** ne banaya hai — ye Umerkot, Sindh ki web development aur AI services agency hai. Weblitex institutes aur businesses ke liye business websites, online stores aur mere jaise AI chatbots banati hai.\n\nAgency visit karein: https://weblitex.com",
+        hi: "मुझे **Weblitex Agency** ने बनाया है — यह उमरकोट, सिंध की वेब डेवलपमेंट और AI सर्विसेज़ एजेंसी है। Weblitex संस्थानों और बिज़नेस के लिए बिज़नेस वेबसाइट, ऑनलाइन स्टोर और मेरे जैसे AI चैटबॉट बनाती है।\n\nएजेंसी देखें: https://weblitex.com",
+        ur: "مجھے **Weblitex Agency** نے بنایا ہے — یہ عمرکوٹ، سندھ کی ویب ڈیولپمنٹ اور AI سروسز ایجنسی ہے۔ Weblitex اداروں اور کاروباروں کے لیے بزنس ویب سائٹس، آن لائن اسٹورز اور میرے جیسے AI چیٹ بوٹس بناتی ہے۔\n\nایجنسی دیکھیں: https://weblitex.com",
+        sd: "مون کي **Weblitex Agency** ٺاهيو آهي — هي عمرڪوٽ، سنڌ جي ويب ڊولپمينٽ ۽ AI سروسز ايجنسي آهي. Weblitex ادارن ۽ ڪاروبارن لاءِ بزنس ويب سائيٽون، آن لائن اسٽور ۽ مون جهڙا AI چيٽ بوٽ ٺاهيندي آهي.\n\nايجنسي ڏسو: https://weblitex.com"
+      };
+      var WEBLITEX_SERVICES = {
+        en: "**Weblitex Agency** is a web development and AI services agency in Umerkot, Sindh. Its services are:\n• **Business Website**\n• **Online Store**\n• **Landing Page**\n• **Website Redesign + Speed/SEO Fix**\n• **Website AI Chatbot** — like this STC assistant\n• **Google Business Profile + Local SEO**\n• **AI Voice Assistant (Nova)** — currently a pilot\n\nFor details or to start a project, visit: https://weblitex.com",
+        ru: "**Weblitex Agency** Umerkot, Sindh ki web development aur AI services agency hai. Is ki services ye hain:\n• **Business Website**\n• **Online Store**\n• **Landing Page**\n• **Website Redesign + Speed/SEO Fix**\n• **Website AI Chatbot** — bilkul is STC assistant ki tarah\n• **Google Business Profile + Local SEO**\n• **AI Voice Assistant (Nova)** — abhi pilot hai\n\nDetail ke liye ya project shuru karne ke liye visit karein: https://weblitex.com",
+        hi: "**Weblitex Agency** उमरकोट, सिंध की वेब डेवलपमेंट और AI सर्विसेज़ एजेंसी है। इसकी सेवाएँ ये हैं:\n• **Business Website**\n• **Online Store**\n• **Landing Page**\n• **Website Redesign + Speed/SEO Fix**\n• **Website AI Chatbot** — बिल्कुल इस STC असिस्टेंट जैसा\n• **Google Business Profile + Local SEO**\n• **AI Voice Assistant (Nova)** — अभी पायलट है\n\nविवरण के लिए या प्रोजेक्ट शुरू करने के लिए देखें: https://weblitex.com",
+        ur: "**Weblitex Agency** عمرکوٹ، سندھ کی ویب ڈیولپمنٹ اور AI سروسز ایجنسی ہے۔ اس کی سروسز یہ ہیں:\n• **Business Website**\n• **Online Store**\n• **Landing Page**\n• **Website Redesign + Speed/SEO Fix**\n• **Website AI Chatbot** — بالکل اس STC اسسٹنٹ جیسا\n• **Google Business Profile + Local SEO**\n• **AI Voice Assistant (Nova)** — ابھی پائلٹ ہے\n\nتفصیل کے لیے یا پروجیکٹ شروع کرنے کے لیے دیکھیں: https://weblitex.com",
+        sd: "**Weblitex Agency** عمرڪوٽ، سنڌ جي ويب ڊولپمينٽ ۽ AI سروسز ايجنسي آهي. ان جون خدمتون هي آهن:\n• **Business Website**\n• **Online Store**\n• **Landing Page**\n• **Website Redesign + Speed/SEO Fix**\n• **Website AI Chatbot** — بلڪل هن STC اسسٽنٽ جهڙو\n• **Google Business Profile + Local SEO**\n• **AI Voice Assistant (Nova)** — اڃا پائلٽ آهي\n\nتفصيل لاءِ يا پروجيڪٽ شروع ڪرڻ لاءِ ڏسو: https://weblitex.com"
+      };
+      function isCreatorQ(t) {
+        return has(t, ["who made you","who created you","who developed you","who built you","who is your developer","who is your creator","your developer","your creator","made this assistant","created this assistant","developed this assistant","built this assistant","who made this","who created this","tumhe kis ne banaya","tumhein kis ne banaya","aap ko kis ne banaya","ap ko kis ne banaya","kis ne banaya","kis ne create kiya","kis ne banai","kis ne develop kiya","developer kaun hai","developer kon hai","creator kaun hai","creator kon hai","stc assistant kis ne","assistant kis ne","किसने बनाया","किसने बनाया है","तुम्हें किसने","आपको किसने","डेवलपर कौन","کس نے بنایا","تمہیں کس نے","آپ کو کس نے","ڈویلپر کون","ڪنهن ٺاهيو","توهان کي ڪنهن","ڊولپر ڪير"]);
+      }
+      function isAgencyQ(t) {
+        return has(t, ["weblitex","agency ke baare","agency kya hai","agency ki services","agency services","services kya hain","services batao","website banwani","website banwana","website banani hai","website chahiye","website banegi","website kaise banegi","online store banwana","online store chahiye","landing page banwani","landing page chahiye","chatbot chahiye","chatbot banwana","chatbot banwani","ai chatbot chahiye","google business profile","local seo","voice assistant chahiye","nova chahiye","एजेंसी","वेबसाइट बनवानी","वेबसाइट चाहिए","चैटबॉट चाहिए","ایجنسی","ویب سائٹ بنوانی","ویب سائٹ چاہیے","چیٹ بوٹ چاہیے","ايجنسي","ويب سائيٽ ٺهرائڻي","چيٽ بوٽ گهرجي"]);
+      }
+
       function answer(raw) {
         var t = " " + raw.toLowerCase().replace(/\s+/g, " ") + " ";
         var L = STR[lang];
         var feeQ = has(t, FEE_WORDS);
+        if (isCreatorQ(t)) return WEBLITEX_CREATOR[lang] || WEBLITEX_CREATOR.en;
+        if (isAgencyQ(t)) return WEBLITEX_SERVICES[lang] || WEBLITEX_SERVICES.en;
         /* small-talk first: never shadowed by course matching */
         if (has(t, ["how are you","how r u","how are u","how r you","how are you doing","kaise ho","kese ho","kesy ho","kaisay ho","kaisy ho","kasy ho","kesay ho","kaise hain","kese hain","kaisay hain","kaisy hain","kaisa hai","kesi ho","kaisi ho","kya haal hai","kya haal hain","aap kaise","tum kaise","aap kaisay","tum kaisay","आप कैसे","कैसे हो","कैसे हैं","कैसी हो","कैसा है","क्या हाल है","کیسے ہو","کیسے ہیں","تم کیسے ہو","آپ کیسے ہیں","آپ کیسے ہيں","کیا حال ہے","ڪيئن آهيو","ڪيئن آهين","توهان ڪيئن"])) return L.howAreYou;
         if (has(t, ["shukriya","thank","شکریہ","مهرباني","مہربانی","ٿورو","धन्यवाद"])) return L.thanks;
@@ -1089,12 +1190,21 @@
           var open = sidebarEl.classList.toggle("open");
           scrimEl.classList.toggle("show", open);
           burgerEl.setAttribute("aria-expanded", open ? "true" : "false");
+          burgerEl.setAttribute("aria-label", open ? "Close sidebar" : "Open sidebar");
         } else {
           var collapsed = document.querySelector(".app").classList.toggle("side-collapsed");
           burgerEl.setAttribute("aria-expanded", collapsed ? "false" : "true");
+          burgerEl.setAttribute("aria-label", collapsed ? "Open sidebar" : "Close sidebar");
         }
       });
       if (scrimEl) scrimEl.addEventListener("click", closeSidebar);
+      var railOpenBtn = document.getElementById("railOpenBtn");
+      if (railOpenBtn) railOpenBtn.addEventListener("click", function () {
+        document.querySelector(".app").classList.remove("side-collapsed");
+        if (burgerEl) { burgerEl.setAttribute("aria-expanded", "true"); burgerEl.setAttribute("aria-label", "Close sidebar"); }
+      });
+      var railNewChatBtn = document.getElementById("railNewChatBtn");
+      if (railNewChatBtn) railNewChatBtn.addEventListener("click", startNewChat);
 
       /* ================= LANGUAGE SWITCH ================= */
       function setLang(newLang) {
